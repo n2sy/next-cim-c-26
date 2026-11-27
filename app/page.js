@@ -4,7 +4,7 @@ const LIVRES_POPULAIRES = [
     titre: "L'Étranger",
     auteur: "Albert Camus",
     annee: 1942,
-    image: "https://placehold.co/400x600/2c3e50/ffffff?text=L'Etranger",
+    image: "https://placehold.co/400x600/x.jpg",
   },
   {
     titre: "1984",
