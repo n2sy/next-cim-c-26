@@ -1,6 +1,6 @@
 import ApiHorsService from "../../components/ApiHorsService";
 import CarteLivre from "../../components/CarteLivre";
-import { APIError, apiLivres } from "../../lib/api";
+import { APIError, apiFavoris, apiLivres } from "../../lib/api";
 import { requireUser } from "../../lib/auth";
 const TRIS = {
   titre: (a, b) => a.titre.localeCompare(b.titre),
@@ -15,9 +15,10 @@ export default async function Livres({ searchParams }) {
 
   //throw new Error("Erreur provoquée");
 
-  let livres;
+  let livres, favoris;
   try {
     livres = await apiLivres.tous(session.apiToken);
+    favoris = await apiFavoris.tous(session.apiToken);
   } catch (e) {
     if (e instanceof APIError) return <ApiHorsService message={e.message} />;
     throw e;
@@ -25,6 +26,8 @@ export default async function Livres({ searchParams }) {
   if (de) livres = livres.filter((l) => l.annee >= Number(de));
   if (a) livres = livres.filter((l) => l.annee <= Number(a));
   if (TRIS[tri]) livres = livres.toSorted(TRIS[tri]);
+
+  const idsFavoris = new Set(favoris.map((element) => element.id));
   return (
     <>
       <h1 className="h4 mb-3">Catalogue</h1>
@@ -81,7 +84,11 @@ export default async function Livres({ searchParams }) {
       ) : (
         <div className="row g-3">
           {livres.map((livre) => (
-            <CarteLivre key={livre.id} livre={livre} />
+            <CarteLivre
+              key={livre.id}
+              livre={livre}
+              favori={idsFavoris.has(livre.id)}
+            />
           ))}
         </div>
       )}
